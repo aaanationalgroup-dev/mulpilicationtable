@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Louis's Multiplication Table</title> 
+    <style>
+        /* --- CSS Styles for Fun and Space Theme --- */
+        body {
+            font-family: 'Avenir Next', 'Arial Rounded MT Bold', sans-serif;
+            background: linear-gradient(135deg, #1f0c45 0%, #3a006c 100%); /* Deep Space Gradient */
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 10vh;
+            margin: 0;
+            overflow-x: hidden; 
+        }
+
+        .container {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 30px 40px;
+            border-radius: 25px;
+            box-shadow: 0 0 50px rgba(138, 43, 226, 0.5); 
+            text-align: center;
+            max-width: 650px; 
+            width: 90%;
+            border: 3px solid #6c5ce7;
+        }
+
+        h1 {
+            color: #a29bfe; 
+            font-size: 2.5em;
+            margin-bottom: 15px;
+        }
+
+        /* Avatar & Voice */
+        #avatar-section { margin-bottom: 20px; }
+        #louis-avatar {
+            width: 80px; height: 80px; margin: 0 auto 10px; border-radius: 50%;
+            background-color: #f1c40f; border: 3px solid #fff; box-shadow: 0 0 15px #f1c40f;
+            position: relative;
+            cursor: pointer; 
+            transition: transform 0.1s;
+        }
+        #louis-avatar:hover { transform: scale(1.05); }
+
+        #louis-avatar::before {
+            content: '🧑‍🚀'; /* Default Astronaut emoji */
+            font-size: 50px; position: absolute;
+            top: 50%; left: 50%; transform: translate(-50%, -50%);
+        }
+        #avatar-message { color: #81ecec; font-style: italic; font-size: 1.1em; min-height: 25px; }
+        #voice-select, #read-aloud-btn { 
+            padding: 8px 15px; border-radius: 5px; margin: 5px; font-size: 0.9em; 
+            background-color: #f1f1f1;
+            color: #333;
+            border: none;
+            cursor: pointer;
+        }
+
+        /* Navigation Buttons */
+        #mode-selection {
+            display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 30px;
+        }
+        #mode-selection button {
+            padding: 15px 15px; font-size: 1.1em; font-weight: bold; border: none; border-radius: 10px;
+            cursor: pointer; transition: transform 0.2s, opacity 0.2s; color: white;
+            flex: 1 1 20%; min-width: 120px;
+        }
+        #mode-selection button:hover { transform: translateY(-3px); }
+
+        #demo-mode-btn { background-color: #ff9933; }
+        #learn-mode-btn { background-color: #4b86b4; }
+        #test-mode-btn { background-color: #008f7a; }
+
+        /* Main Game Content Area */
+        #game-content {
+            background-color: rgba(255, 255, 255, 0.95);
+            color: #333;
+            padding: 25px;
+            border-radius: 20px;
+            border: 5px solid #ff79c6;
+            position: relative;
+            min-height: 350px; 
+            text-align: left; 
+        }
+        
+        /* Home Screen Intro */
+        #home-screen h2 { color: #e84393; font-size: 1.8em; margin-top: 0; text-align: center; }
+        #home-screen p { margin-bottom: 15px; line-height: 1.5; }
+        #multiplication-table-display {
+            background-color: #f0f0f0;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 0.9em;
+            line-height: 1.2;
+            color: #555;
+        }
+
+        /* Demo Area Styles */
+        #demo-area {
+            display: flex; flex-direction: column; align-items: center; gap: 5px; margin-top: 15px;
+            text-align: center; max-height: 300px; overflow-y: auto;
+        }
+        .demo-row { 
+            display: flex; 
+            flex-wrap: wrap; 
+            gap: 2px; 
+            margin: 2px 0;
+            justify-content: center;
+        }
+        .apple-emoji { font-size: 25px; display: inline-block; margin: 0 1px; } 
+        .demo-operator { font-size: 1.5em; font-weight: bold; color: #6c5ce7; margin: 10px 0; }
+
+        /* Learning/Testing Display */
+        #problem-display {
+            font-size: 3.5em; font-weight: 900; margin: 15px 0; display: flex; justify-content: center;
+            align-items: center; min-height: 60px;
+        }
+        .operator { margin: 0 15px; color: #6c5ce7; }
+        #answer-spot { color: #ff79c6; min-width: 60px; display: inline-block; }
+        
+        /* Word Problem Display */
+        #word-problem-text {
+            font-size: 1.4em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: left;
+            padding: 10px;
+            color: #333;
+        }
+        
+        /* Controls */
+        .controls button { padding: 12px 25px; margin: 8px; font-size: 1.1em; font-weight: bold; border: none; border-radius: 25px; cursor: pointer; text-transform: uppercase; }
+        #next-fact-btn, #back-home-btn { background-color: #2ecc71; color: white; }
+        
+        /* Styles for Multiple Choice Test Mode */
+        #choices-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 450px;
+            margin: 20px auto;
+        }
+        .choice-btn {
+            background-color: #6c5ce7; 
+            color: white;
+            padding: 12px;
+            border: 3px solid #6c5ce7;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            text-align: left;
+        }
+        .choice-btn:hover {
+            background-color: #a29bfe;
+            transform: scale(1.02);
+        }
+        .choice-btn:disabled {
+            cursor: default;
+            opacity: 0.7;
+        }
+
+        /* Feedback */
+        #feedback-box { background-color: #81ecec; padding: 10px; border-radius: 10px; margin-top: 15px; color: #1f0c45; font-weight: bold; font-size: 1.1em; text-align: center; }
+
+        /* --- Custom Styles for Demo Next Button --- */
+        #demo-next-btn { 
+            background-color: #2ecc71; /* Green color */
+            color: white; 
+            padding: 15px 30px; 
+            font-size: 1.2em;
+            box-shadow: 0 4px 15px rgba(46, 204, 113, 0.4); 
+            animation: pulse 1.5s infinite; /* Add pulse animation */
+        }
+        
+        /* Pulse Animation Definition */
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.7);
+            }
+            70% {
+                transform: scale(1.05);
+                box-shadow: 0 0 0 10px rgba(46, 204, 113, 0);
+            }
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(46, 204, 113, 0);
+            }
+        }
+        /* --- End Custom Styles --- */
+
+        /* Flying Animation (Answer) */
+        @keyframes flyIn {
+            0% { transform: translate(-300px, -300px) scale(0.1) rotate(0deg); opacity: 0; }
+            80% { transform: translate(5px, 5px) scale(1.5) rotate(360deg); opacity: 1; }
+            100% { transform: translate(0, 0) scale(1) rotate(360deg); opacity: 1; }
+        }
+        .flying-answer {
+            position: absolute; font-size: 4em; font-weight: 900; 
+            animation: flyIn 1s ease-out forwards;
+            top: 50%; left: 50%; transform: translate(-50%, -50%); 
+            z-index: 10; display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="avatar-section">
+            <div id="louis-avatar" class="avatar"></div>
+            <p id="avatar-message">Hello, Louis! Welcome to your learning game!</p>
+            <select id="voice-select"></select>
+            <button id="read-aloud-btn">Read Page Aloud</button>
+        </div>
+
+        <h1>⭐ Louis's Multiplication Table ⭐</h1>
+        
+        <div id="mode-selection">
+            <button id="demo-mode-btn">🌈 Demo Mode</button>
+            <button id="learn-mode-btn">🧠 Learn Mode</button>
+            <button id="test-mode-btn">🌟 Test Mode</button>
+        </div>
+
+        <div id="game-content">
+            <div id="home-screen" class="mode-screen">
+                <h2>The Power of Multiplication!</h2>
+                <p>Welcome, Louis! This is your personal mission control for the **Galactic Math Quest**! This adventure is all about mastering the **Multiplication Tables**, the secret code to becoming a math superstar.</p>
+                
+                <p>Why are these tables so important? Well, they are the **foundation of all advanced mathematics**. Think of them as the super-fuel for your brain rocket! Every time you quickly recall a fact, you are building a faster, smarter brain connection. This skill is universally recognized as the key to intellectual development.</p>
+
+                <p>Did you know that children in other parts of the world study these tables intensely? In **India**, where many of the world's best engineers and scientists come from, children often memorize up to the **12 times 12** table! And in some scholarly traditions, like among the **Jewish people**, it is common to learn tables all the way up to **20 times 20**, which is why they are often cited for their amazing cognitive strength!</p>
+
+                <p>Learning multiplication is not just about passing a test; it’s about making everyday life easier. When you go shopping, when you play games, or when you simply need to share candy equally with your friends—you need multiplication! Our system works in three simple steps: **Demonstrate** (seeing the math with colorful blocks), **Learn** (hearing and repeating the facts in sequence), and **Test** (proving your knowledge!).</p>
+
+                <p>We encourage you to practice daily. Watch the demonstration, and then enter the learning mode. The more you practice, the faster the facts will stick! **You can do this, Louis!** You are on your way to becoming a true Math Commander! Select a mode above to begin your mission!</p>
+
+                <h3>Full Multiplication Table (20x20)</h3>
+                <div id="multiplication-table-display">
+                    </div>
+            </div>
+
+            <div id="demo-mode" class="mode-screen" style="display:none;">
+                <div id="demo-problem-fact" style="font-size: 1.5em; font-weight: bold; text-align: center;"></div>
+                <div id="demo-area">
+                    </div>
+                <div class="controls" style="text-align: center;">
+                    <button id="demo-next-btn">Next Demonstration!</button>
+                </div>
+            </div>
+
+            <div id="learn-test-mode" class="mode-screen" style="display:none; text-align: center;">
+                <p class="status-display">Score: <span id="score">0</span> / <span id="total-questions">0</span></p>
+                <p id="mission-type" style="font-weight: bold;"></p>
+                
+                <div id="word-problem-text" style="display:none;"></div>
+                
+                <div id="problem-display">
+                    <span id="num1"></span> 
+                    <span class="operator">×</span> 
+                    <span id="num2"></span> 
+                    <span class="operator">=</span>
+                    <span id="answer-spot">?</span>
+                </div>
+                
+                <div class="controls">
+                    <div id="choices-container" style="display: none; margin-top: 15px;"></div> 
+
+                    <button id="next-fact-btn" style="display: none;">Next Fact!</button>
+                    <button id="back-home-btn" style="display:none;">Go Back to Mission Control</button>
+                </div>
+                
+                <div id="feedback-box">
+                    <span id="feedback-text">Ready to learn!</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- JavaScript Logic ---
+
+        // --- DOM Elements ---
+        const gameContentEl = document.getElementById('game-content');
+        const modeScreens = {
+            'home': document.getElementById('home-screen'),
+            'demo': document.getElementById('demo-mode'),
+            'learn-test': document.getElementById('learn-test-mode')
+        };
+        const readAloudBtn = document.getElementById('read-aloud-btn');
+
+        const louisAvatar = document.getElementById('louis-avatar');
+        const num1El = document.getElementById('num1');
+        const num2El = document.getElementById('num2');
+        const answerSpotEl = document.getElementById('answer-spot');
+        const nextFactBtn = document.getElementById('next-fact-btn');
+        const backHomeBtn = document.getElementById('back-home-btn');
+        const feedbackTextEl = document.getElementById('feedback-text');
+        const scoreEl = document.getElementById('score');
+        const totalQuestionsEl = document.getElementById('total-questions');
+        const avatarMessageEl = document.getElementById('avatar-message');
+        const voiceSelectEl = document.getElementById('voice-select');
+        const missionTypeEl = document.getElementById('mission-type');
+        const multTableDisplay = document.getElementById('multiplication-table-display');
+        const wordProblemTextEl = document.getElementById('word-problem-text');
+        const demoProblemFactEl = document.getElementById('demo-problem-fact');
+        const demoAreaEl = document.getElementById('demo-area');
+        const demoNextBtn = document.getElementById('demo-next-btn');
+        const choicesContainerEl = document.getElementById('choices-container'); 
+
+        // --- Game State ---
+        let currentMode = 'home';
+        let currentNum1, currentNum2, correctAnswer;
+        let score = 0;
+        let totalQuestions = 0;
+        let isTesting = false;
+        let tableIndex = 1; 
+        let multiplicationIndex = 1; 
+        const maxTable = 12; 
+        const homeTableMax = 20; 
+        let demoFactIndex = 0;
+        const allFacts = []; 
+        const avatarEmojis = ['🧑‍🚀', '🤩', '🥳', '😎', '😀'];
+        let currentAvatarIndex = 0;
+
+        // --- Utility Functions ---
+        function generateMultiplicationTable(max) {
+            let tableContent = '';
+            for (let i = 1; i <= max; i++) {
+                let row = `${i} times table: `;
+                for (let j = 1; j <= max; j++) {
+                    row += `${i} x ${j} = ${i * j}${j < max ? ', ' : ''}`;
+                }
+                tableContent += row + '\n';
+            }
+            multTableDisplay.textContent = tableContent;
+        }
+
+        // --- Word Problem Data (English) ---
+        const wordProblemTemplates = [
+            (n1, n2) => `Commander Louis is counting the space ships in his fleet. If he has **${n1}** squadrons, and each squadron contains exactly **${n2}** ships, how many space ships does Commander Louis have in total? This is a crucial count for the next mission!`,
+            (n1, n2) => `The alien cafeteria baked **${n1}** batches of Martian cookies. Each batch yielded **${n2}** perfectly crunchy cookies. How many delicious Martian cookies did the cafeteria bake altogether?`,
+            (n1, n2) => `Louis is organizing his galaxy stickers. He places **${n1}** rows on his cosmic board, and each row has **${n2}** shiny stickers. What is the total number of galaxy stickers Louis collected?`,
+            (n1, n2) => `A space delivery drone makes **${n1}** trips to a distant moon. If the drone delivers **${n2}** oxygen tanks on every single trip, how many oxygen tanks were delivered in total?`,
+            (n1, n2) => `In the solar system garden, there are **${n1}** Venusian flytraps. Each flytrap manages to catch **${n2}** tiny space gnats per day. Calculate the total number of space gnats caught by all the flytraps.`,
+            (n1, n2) => `Louis reads **${n1}** pages of his Astronomy textbook every night before bed. If he continues this for **${n2}** nights, what is the grand total number of pages he will have read about the stars and planets?`,
+            (n1, n2) => `The Jupiterian jump ropes come in packs of **${n1}**. If Louis buys **${n2}** of these packs, how many individual jump ropes does he get for his space station friends?`
+        ];
+
+
+        // --- Voice Synthesis Setup ---
+        const synth = window.speechSynthesis;
+        let voices = []; 
+        let selectedVoice = null;
+        let voicesLoaded = false;
+
+        /** Populates the voice selection dropdown with English voices categorized by type. */
+        function populateVoiceList() {
+            voices = synth.getVoices(); 
+            const enVoices = voices.filter(voice => voice.lang.startsWith('en'));
+            
+            if (enVoices.length === 0) return;
+            
+            voicesLoaded = true;
+            voiceSelectEl.innerHTML = ''; 
+            
+            const categories = { 'Child Boy 👦': [], 'Child Girl 👧': [], 'Man 👨': [], 'Woman 👩': [], 'Other/Neutral 🤖': [] };
+            
+            enVoices.forEach((voice) => {
+                const nameLower = voice.name.toLowerCase();
+                let category = 'Other/Neutral 🤖';
+                
+                if (nameLower.includes('child') || nameLower.includes('kids') || nameLower.includes('junior') || nameLower.includes('cute')) {
+                    category = (nameLower.includes('female') || nameLower.includes('girl') || nameLower.includes('f-')) ? 'Child Girl 👧' : 'Child Boy 👦';
+                } 
+                else if (nameLower.includes('female') || nameLower.includes('woman') || nameLower.includes('karen') || nameLower.includes('samantha') || nameLower.includes('f-') || nameLower.includes('f ')) {
+                    category = 'Woman 👩';
+                } else if (nameLower.includes('male') || nameLower.includes('man') || nameLower.includes('david') || nameLower.includes('daniel') || nameLower.includes('m-') || nameLower.includes('m ')) {
+                    category = 'Man 👨';
+                }
+                
+                const originalIndex = voices.findIndex(v => v === voice);
+                categories[category].push({ voice, index: originalIndex });
+            });
+
+            Object.keys(categories).forEach(catKey => {
+                if (categories[catKey].length === 0) return;
+                
+                const optgroup = document.createElement('optgroup');
+                optgroup.label = catKey + ` (${categories[catKey].length} voices)`;
+                
+                categories[catKey].sort((a, b) => {
+                    if (a.voice.lang === 'en-US' && b.voice.lang !== 'en-US') return -1;
+                    if (a.voice.lang !== 'en-US' && b.voice.lang === 'en-US') return 1;
+                    return a.voice.name.localeCompare(b.voice.name);
+                });
+                
+                categories[catKey].forEach(item => {
+                    const option = document.createElement('option');
+                    option.textContent = `${item.voice.lang.toUpperCase()} - ${item.voice.name}`;
+                    option.value = item.index; 
+                    optgroup.appendChild(option);
+                });
+                voiceSelectEl.appendChild(optgroup);
+            });
+            
+            let defaultIndex = -1;
+            const childVoices = categories['Child Boy 👦'].concat(categories['Child Girl 👧']);
+            
+            if (childVoices.length > 0) {
+                defaultIndex = childVoices[0].index;
+            } else if (enVoices.length > 0) {
+                defaultIndex = voices.findIndex(v => v === enVoices[0]);
+            }
+            
+            if (defaultIndex !== -1) {
+                voiceSelectEl.value = defaultIndex;
+                selectedVoice = voices[defaultIndex]; 
+            } else {
+                 selectedVoice = null;
+                 avatarMessageEl.textContent = "🔊 Warning: No compatible voices found!";
+            }
+            
+            // Auto-read home page after voices are loaded
+            if (currentMode === 'home' && selectedVoice) {
+                setTimeout(readCurrentPageContent, 200); 
+            }
+        }
+
+        if (synth.onvoiceschanged !== undefined) {
+            synth.onvoiceschanged = populateVoiceList;
+        } 
+        if (synth.getVoices().length > 0 && !voicesLoaded) {
+            populateVoiceList();
+        }
+
+        voiceSelectEl.addEventListener('change', () => {
+            selectedVoice = voices[voiceSelectEl.value];
+            speak("Voice selected successfully. Ready for the mission!");
+        });
+
+        /** * Reads the given text aloud using the selected voice.
+         * Accepts an optional callback to run when speech finishes.
+         */
+        function speak(text, callback = null) {
+            if (synth.speaking) {
+                synth.cancel();
+            }
+            if (text === '' || !selectedVoice) {
+                 console.warn("TTS: No text or voice selected.");
+                 if (callback) callback(); 
+                 return;
+            } 
+
+            const utterThis = new SpeechSynthesisUtterance(text);
+            utterThis.voice = selectedVoice;
+            utterThis.rate = 0.85; 
+            utterThis.pitch = 1.2; 
+            
+            if (callback) {
+                utterThis.onend = callback;
+                utterThis.onerror = () => {
+                    console.error('Speech synthesis error, executing callback anyway.');
+                    callback();
+                };
+            }
+            
+            synth.speak(utterThis);
+        }
+
+        /** Reads all visible text content on the current mode screen. (Now includes full home content) */
+        function readCurrentPageContent() {
+            if (synth.speaking) synth.cancel();
+            
+            if (!selectedVoice) {
+                avatarMessageEl.textContent = "🔊 Please select a voice from the dropdown. Loading might take a moment.";
+                speak("Please select a voice from the dropdown. Loading might take a moment.");
+                return;
+            }
+
+            let contentToRead = avatarMessageEl.textContent.trim() + ". ";
+            
+            const visibleScreen = gameContentEl.querySelector('.mode-screen:not([style*="display:none"])');
+            if (visibleScreen) {
+                // Select h1, h2, p, and the main fact display area
+                const textElements = visibleScreen.querySelectorAll('h1, h2, h3, p, #word-problem-text, #demo-problem-fact, #feedback-box');
+                
+                textElements.forEach(el => {
+                    let text = el.textContent.trim();
+                    // Exclude score display and very short strings
+                    if (text.length > 5 && !el.classList.contains('status-display')) { 
+                        text = text.replace(/\*\*|__/g, '');
+                        contentToRead += text + ". ";
+                    }
+                });
+
+                // Specifically include the multiplication table content for the home screen
+                if (currentMode === 'home') {
+                    // This is usually too long to read, so we read the introduction and the first few facts
+                    const fullTableText = multTableDisplay.textContent.trim();
+                    const snippet = fullTableText.split('\n').slice(0, 5).join('. ') + '... (and more facts)';
+                    contentToRead += "Full Multiplication Table: " + snippet;
+                }
+            }
+            speak(contentToRead);
+        }
+        
+        // --- Avatar Logic (omitted for brevity) ---
+        function toggleAvatar() {
+            currentAvatarIndex = (currentAvatarIndex + 1) % avatarEmojis.length;
+            
+            let styleEl = document.getElementById('avatar-style-override');
+            if (!styleEl) {
+                styleEl = document.createElement('style');
+                styleEl.id = 'avatar-style-override';
+                document.head.appendChild(styleEl);
+            }
+            styleEl.textContent = `#louis-avatar::before { content: "${avatarEmojis[currentAvatarIndex]}" !important; }`;
+        }
+
+        // --- Mode Management ---
+        function switchMode(mode) {
+            if (synth.speaking) synth.cancel();
+
+            currentMode = mode;
+            
+            Object.values(modeScreens).forEach(screen => screen.style.display = 'none');
+            wordProblemTextEl.style.display = 'none';
+            document.getElementById('problem-display').style.display = 'none';
+            choicesContainerEl.style.display = 'none'; 
+
+            nextFactBtn.style.display = 'none';
+            backHomeBtn.style.display = 'none';
+
+            if (mode === 'home') {
+                modeScreens['home'].style.display = 'block';
+                avatarMessageEl.textContent = "Welcome back to the control panel! Choose your mission.";
+                if (voicesLoaded) {
+                    // Auto-read home page
+                    setTimeout(readCurrentPageContent, 200); 
+                }
+                
+            } else if (mode === 'demo') {
+                modeScreens['demo'].style.display = 'block';
+                avatarMessageEl.textContent = "Let's see how multiplication works with colorful apples!";
+                startDemoMode(true); 
+                
+            } else if (mode === 'learn') {
+                modeScreens['learn-test'].style.display = 'block';
+                document.getElementById('problem-display').style.display = 'flex'; 
+                isTesting = false;
+                backHomeBtn.style.display = 'inline-block';
+                tableIndex = 1;
+                multiplicationIndex = 1;
+                startLearningMode();
+                
+            } else if (mode === 'test') {
+                modeScreens['learn-test'].style.display = 'block';
+                isTesting = true;
+                backHomeBtn.style.display = 'inline-block';
+                startTestingMode();
+            }
+        }
+        
+        function preCalculateFacts() {
+            if (allFacts.length > 0) return;
+            for (let i = 1; i <= maxTable; i++) {
+                for (let j = 1; j <= maxTable; j++) {
+                    allFacts.push({ num1: i, num2: j, answer: i * j });
+                }
+            }
+        }
+
+        function startDemoMode(reset = false) {
+            preCalculateFacts();
+            if (reset) demoFactIndex = 0;
+
+            const fact = allFacts[demoFactIndex % allFacts.length];
+            const { num1, num2, answer } = fact;
+            const appleEmoji = '🍎'; 
+
+            demoProblemFactEl.textContent = `${num1} times ${num2} equals ${answer}`;
+            demoAreaEl.innerHTML = '';
+            
+            const groupsContainer = document.createElement('div');
+            groupsContainer.style.display = 'flex';
+            groupsContainer.style.flexDirection = 'column';
+            groupsContainer.style.alignItems = 'center';
+            
+            for (let i = 0; i < num1; i++) {
+                const row = document.createElement('div');
+                row.className = 'demo-row';
+                
+                const groupLabel = document.createElement('span');
+                groupLabel.textContent = `Group ${i + 1}: `;
+                groupLabel.style.fontWeight = 'bold';
+                groupLabel.style.color = '#333';
+                row.appendChild(groupLabel);
+
+                for (let j = 0; j < num2; j++) {
+                    const block = document.createElement('span');
+                    block.className = 'apple-emoji';
+                    block.textContent = appleEmoji; 
+                    row.appendChild(block);
+                }
+                groupsContainer.appendChild(row);
+            }
+            demoAreaEl.appendChild(groupsContainer);
+
+            const operator = document.createElement('div');
+            operator.className = 'demo-operator';
+            operator.textContent = `That is ${num1} groups of ${num2} apples!`;
+            demoAreaEl.appendChild(operator);
+
+            avatarMessageEl.textContent = `See! ${num1} groups of ${num2} apples make a total of ${answer} apples!`;
+            
+            // Auto-read demo fact
+            speak(`See! ${num1} groups of ${num2} apples make a total of ${answer} apples!`);
+
+            demoFactIndex++;
+        }
+
+        function startLearningMode() {
+            isTesting = false;
+            missionTypeEl.textContent = `🧠 Learning Mode: The ${tableIndex} Times Table`;
+            
+            currentNum1 = tableIndex;
+            currentNum2 = multiplicationIndex;
+            correctAnswer = currentNum1 * currentNum2;
+
+            num1El.textContent = currentNum1;
+            num2El.textContent = currentNum2;
+            answerSpotEl.textContent = correctAnswer; 
+            
+            const message = `${currentNum1} times ${currentNum2} equals ${correctAnswer}!`;
+            avatarMessageEl.textContent = `Fact #${currentNum1} x ${currentNum2}: Repeat the fact!`;
+            feedbackTextEl.textContent = "Fact displayed. Press 'Next Fact!' to continue.";
+            
+            // Auto-read learning fact
+            speak(`The fact is: ${message}`);
+
+            nextFactBtn.style.display = 'inline-block';
+            nextFactBtn.textContent = (multiplicationIndex < maxTable) ? 'Next Fact!' : `Go to the ${tableIndex + 1} Table!`;
+        }
+
+        function handleNextLearning() {
+            if (multiplicationIndex < maxTable) {
+                multiplicationIndex++;
+            } else {
+                tableIndex++;
+                multiplicationIndex = 1;
+                
+                if (tableIndex > maxTable) {
+                    avatarMessageEl.textContent = "You've completed all learning missions! Time for the big Test!";
+                    speak("You've completed all learning missions! Time for the big Test!");
+                    switchMode('test');
+                    return;
+                }
+            }
+            startLearningMode();
+        }
+
+        // --- Multiple Choice Testing Mode Logic (English Feedback) ---
+
+        function generateUniqueFalseFact(correctN1, correctN2, usedFacts) {
+            let falseN1, falseN2, falseAnswer;
+            let attempts = 0;
+            const maxAttempts = 100;
+            const max = maxTable;
+            
+            while (attempts < maxAttempts) {
+                attempts++;
+                
+                let strategy = Math.floor(Math.random() * 3);
+                
+                if (strategy === 0) { 
+                    falseN1 = correctN1;
+                    do {
+                        falseN2 = correctN2 + (Math.random() < 0.5 ? 1 : -1) * (Math.floor(Math.random() * 2) + 1); 
+                    } while (falseN2 < 1 || falseN2 > max || falseN2 === correctN2);
+                    
+                    if (falseN2 < 1 || falseN2 > max) continue; 
+                    
+                } else if (strategy === 1) { 
+                    falseN2 = correctN2;
+                     do {
+                        falseN1 = correctN1 + (Math.random() < 0.5 ? 1 : -1) * (Math.floor(Math.random() * 2) + 1); 
+                    } while (falseN1 < 1 || falseN1 > max || falseN1 === correctN1);
+                    
+                    if (falseN1 < 1 || falseN1 > max) continue; 
+
+                } else { 
+                    falseN1 = Math.floor(Math.random() * max) + 1;
+                    falseN2 = Math.floor(Math.random() * max) + 1;
+                }
+                
+                falseAnswer = falseN1 * falseN2;
+                
+                const factKey = `${falseN1}x${falseN2}=${falseAnswer}`;
+                if (!usedFacts.includes(factKey) && falseAnswer !== (correctN1 * correctN2)) {
+                    usedFacts.push(factKey);
+                    return { n1: falseN1, n2: falseN2, answer: falseAnswer };
+                }
+            }
+            
+            let fallbackN1 = correctN1, fallbackN2 = correctN2;
+            let fallbackAnswer = correctN1 * correctN2 + 1;
+            return { n1: fallbackN1, n2: fallbackN2, answer: fallbackAnswer };
+        }
+
+        function startTestingMode() {
+            isTesting = true;
+            missionTypeEl.textContent = "🌟 MULTIPLE CHOICE TEST MODE: Beat the Star Monster!";
+            
+            document.getElementById('problem-display').style.display = 'none';
+            wordProblemTextEl.style.display = 'block';
+            choicesContainerEl.style.display = 'flex'; 
+            
+            currentNum1 = Math.floor(Math.random() * maxTable) + 1;
+            currentNum2 = Math.floor(Math.random() * maxTable) + 1;
+            correctAnswer = currentNum1 * currentNum2;
+            
+            const correctFact = { n1: currentNum1, n2: currentNum2, answer: correctAnswer, isCorrect: true };
+            const choices = [correctFact];
+            
+            const usedFacts = [`${currentNum1}x${currentNum2}=${correctAnswer}`];
+
+            while (choices.length < 4) {
+                const falseFact = generateUniqueFalseFact(currentNum1, currentNum2, usedFacts);
+                falseFact.isCorrect = false;
+                choices.push(falseFact);
+            }
+            
+            for (let i = choices.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [choices[i], choices[j]] = [choices[j], choices[i]];
+            }
+            
+            const templateIndex = Math.floor(Math.random() * wordProblemTemplates.length);
+            const questionText = wordProblemTemplates[templateIndex](currentNum1, currentNum2);
+
+            wordProblemTextEl.innerHTML = `**Question #${totalQuestions + 1}:** ${questionText}`;
+            avatarMessageEl.textContent = `New Mission Question #${totalQuestions + 1}! Listen closely to the challenge.`;
+            feedbackTextEl.textContent = "Select the correct multiplication fact that solves the problem!";
+            
+            choicesContainerEl.innerHTML = '';
+            const choiceLetters = ['A', 'B', 'C', 'D'];
+            
+            choices.forEach((fact, index) => {
+                const button = document.createElement('button');
+                button.className = 'choice-btn';
+                button.textContent = `${choiceLetters[index]}. ${fact.n1} × ${fact.n2} = ${fact.answer}`; 
+                button.dataset.isCorrect = fact.isCorrect;
+                button.dataset.n1 = fact.n1;
+                button.dataset.n2 = fact.n2;
+                button.dataset.answer = fact.answer;
+                
+                button.addEventListener('click', handleChoiceSelection);
+                choicesContainerEl.appendChild(button);
+            });
+            
+            // Auto-read the full word problem question
+            const cleanQuestion = questionText.replace(/\*\*|__/g, '');
+            speak(cleanQuestion);
+        }
+        
+        /** Handles user selection in Multiple Choice Test Mode */
+        function handleChoiceSelection(event) {
+            if (!isTesting) return;
+
+            const selectedButton = event.target;
+            const isCorrect = selectedButton.dataset.isCorrect === 'true';
+            
+            totalQuestions++;
+            totalQuestionsEl.textContent = totalQuestions;
+            
+            choicesContainerEl.querySelectorAll('.choice-btn').forEach(btn => {
+                btn.disabled = true;
+                if (btn.dataset.isCorrect === 'true') {
+                    btn.style.backgroundColor = '#2ecc71'; 
+                } else if (btn === selectedButton) {
+                    btn.style.backgroundColor = '#e74c3c'; 
+                } else {
+                    btn.style.opacity = 0.5;
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                scoreEl.textContent = score;
+                const factText = selectedButton.textContent.substring(3).trim();
+                
+                // Three sentences of praise (Requested)
+                const praiseSentences = [
+                    "⭐ That is absolutely correct, Louis! Your math skills are out of this world!",
+                    "Your brain rocket is super-fueled and your calculation was flawless! You're a true Math Commander!",
+                    `The correct fact is ${factText}. Mission complete, you earned a star point!`
+                ];
+                const fullPraise = praiseSentences.join(" ");
+                
+                feedbackTextEl.textContent = fullPraise;
+                
+                // Wait for speech to complete before next question (Requested)
+                speak(fullPraise, startTestingMode); 
+                
+            } else {
+                const correctButton = choicesContainerEl.querySelector('[data-is-correct="true"]');
+                const correctFactText = correctButton.textContent.substring(3).trim();
+                
+                const selectedN1 = parseInt(selectedButton.dataset.n1);
+                const selectedN2 = parseInt(selectedButton.dataset.n2);
+                const selectedAnswer = parseInt(selectedButton.dataset.answer);
+
+                // Encouragement and explanation (Requested)
+                const explanation = [
+                    "❌ That's not quite right, Louis. Don't worry, every mistake is a step toward mastery!",
+                    `You selected ${selectedN1} times ${selectedN2} which equals ${selectedAnswer}. That's a good effort, but it doesn't solve this particular mission.`,
+                    `To find the total number needed for the question, you must multiply the two numbers from the word problem: ${currentNum1} times ${currentNum2}.`,
+                    `The correct fact is ${correctFactText}. Keep practicing, Louis!`
+                ];
+                const fullFeedback = explanation.join(" ");
+
+                feedbackTextEl.textContent = fullFeedback;
+                
+                // Wait for speech to complete before next question (Requested)
+                speak(fullFeedback, startTestingMode);
+            }
+        }
+        
+        // --- Event Listeners and Initialization ---
+
+        document.addEventListener('DOMContentLoaded', () => {
+            generateMultiplicationTable(homeTableMax);
+            preCalculateFacts();
+            // Start in home mode, which will trigger auto-read once voices are loaded
+            switchMode('home'); 
+        });
+
+        // Mode Buttons
+        document.getElementById('demo-mode-btn').addEventListener('click', () => switchMode('demo'));
+        document.getElementById('learn-mode-btn').addEventListener('click', () => switchMode('learn'));
+        document.getElementById('test-mode-btn').addEventListener('click', () => switchMode('test'));
+
+        // Avatar Click
+        louisAvatar.addEventListener('click', toggleAvatar);
+
+        // Action Buttons
+        readAloudBtn.addEventListener('click', readCurrentPageContent); 
+        demoNextBtn.addEventListener('click', () => startDemoMode(false)); 
+        nextFactBtn.addEventListener('click', handleNextLearning);
+        backHomeBtn.addEventListener('click', () => switchMode('home')); 
+    </script>
+</body>
+</html>
